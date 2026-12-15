@@ -58,13 +58,13 @@ h1, h2, h3, h4 {
 }
 
 /* =========================================================
-   Framer-Style Animated Gradient Hero (Yellow instead of Pink)
+   Framer-Style Animated Gradient Hero (Light Base, Yellow, Slower)
    ========================================================= */
 .hero {
   position: relative;
   overflow: hidden;
-  background: #0e0f12;
-  color: #ffffff;
+  background: #f5f7fc;
+  color: #042751;
   padding: 36px 24px 112px;
   min-height: 410px;
 }
@@ -74,7 +74,7 @@ h1, h2, h3, h4 {
   inset: -25%;
   pointer-events: none;
   overflow: hidden;
-  filter: blur(60px) brightness(1);
+  filter: blur(70px) brightness(1.04);
 }
 
 .hero__scrim {
@@ -83,9 +83,9 @@ h1, h2, h3, h4 {
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(14, 15, 18, 0.55) 0%,
-    rgba(14, 15, 18, 0.32) 55%,
-    rgba(14, 15, 18, 0.14) 100%
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.08) 100%
   );
   z-index: 1;
 }
@@ -95,7 +95,8 @@ h1, h2, h3, h4 {
   top: 50%;
   left: 50%;
   border-radius: 50%;
-  mix-blend-mode: overlay;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
   will-change: transform;
 }
 
@@ -103,64 +104,64 @@ h1, h2, h3, h4 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #ffe44d 0%, #ffe44d 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-1 6.5s ease-in-out infinite;
+  background: radial-gradient(circle, #ffe44d 0%, #ffe44d 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-1 20s ease-in-out infinite;
 }
 
 .hero__blob--2 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #ffd23f 0%, #ffd23f 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-2 7.2s ease-in-out infinite;
+  background: radial-gradient(circle, #ffd23f 0%, #ffd23f 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-2 22s ease-in-out infinite;
 }
 
 .hero__blob--3 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #7b61ff 0%, #7b61ff 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-3 7.8s ease-in-out infinite;
+  background: radial-gradient(circle, #7b61ff 0%, #7b61ff 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-3 24s ease-in-out infinite;
 }
 
 .hero__blob--4 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #8e54e9 0%, #8e54e9 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-4 6.8s ease-in-out infinite;
+  background: radial-gradient(circle, #8e54e9 0%, #8e54e9 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-4 21s ease-in-out infinite;
 }
 
 .hero__blob--5 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #61e6ff 0%, #61e6ff 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-5 7.5s ease-in-out infinite;
+  background: radial-gradient(circle, #61e6ff 0%, #61e6ff 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-5 23s ease-in-out infinite;
 }
 
 .hero__blob--6 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #2ee6a6 0%, #2ee6a6 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-6 6.2s ease-in-out infinite;
+  background: radial-gradient(circle, #2ee6a6 0%, #2ee6a6 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-6 19s ease-in-out infinite;
 }
 
 .hero__blob--7 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #b7f8db 0%, #b7f8db 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-7 8s ease-in-out infinite;
+  background: radial-gradient(circle, #b7f8db 0%, #b7f8db 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-7 25s ease-in-out infinite;
 }
 
 .hero__blob--8 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #ffb86c 0%, #ffb86c 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-8 7s ease-in-out infinite;
+  background: radial-gradient(circle, #ffb86c 0%, #ffb86c 22%, rgba(255, 255, 255, 0) 52%);
+  animation: framer-orbit-8 21.5s ease-in-out infinite;
 }
 
 @keyframes framer-orbit-1 {
@@ -227,6 +228,11 @@ h1, h2, h3, h4 {
   filter: brightness(0) invert(1);
 }
 
+.brand-logo--original {
+  filter: none;
+  height: 32px;
+}
+
 .hero__content {
   max-width: 720px;
 }
@@ -236,7 +242,7 @@ h1, h2, h3, h4 {
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: #ffffff;
+  color: #042751;
   cursor: pointer;
   margin-bottom: 18px;
 }
@@ -246,7 +252,7 @@ h1, h2, h3, h4 {
   font-size: 16px;
   font-weight: 400;
   line-height: 1.65;
-  color: rgba(226, 232, 240, 0.9);
+  color: #1e293b;
   margin: 0 0 42px;
   max-width: 620px;
 }
@@ -271,28 +277,28 @@ h1, h2, h3, h4 {
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  color: #ffffff;
   backdrop-filter: blur(8px);
   transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .hero__btn--primary {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: #042751;
+  color: #ffffff;
 }
 
 .hero__btn--primary:hover {
-  background-color: rgba(255, 255, 255, 0.24);
+  background-color: #06356e;
   transform: translateY(-1px);
 }
 
 .hero__btn--secondary {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: rgba(226, 232, 240, 0.95);
+  background-color: rgba(4, 39, 81, 0.1);
+  color: #042751;
 }
 
 .hero__btn--secondary:hover {
-  background-color: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
+  background-color: rgba(4, 39, 81, 0.18);
+  color: #042751;
   transform: translateY(-1px);
 }
 
