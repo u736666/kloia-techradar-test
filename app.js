@@ -635,13 +635,11 @@
     applyViewBox(true);
     renderAccordion();
 
-    if (quadrantName !== 'all') {
-      const sheet = document.querySelector('.content-sheet');
-      if (sheet) {
-        requestAnimationFrame(() => {
-          sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
+    const sheet = document.querySelector('.content-sheet');
+    if (sheet) {
+      requestAnimationFrame(() => {
+        sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
   }
 
