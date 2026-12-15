@@ -181,12 +181,8 @@
       });
     });
 
-    // Order deterministically by Quadrant -> Ring (matching Kloia numbering)
-    parsed.sort((a, b) => {
-      if (a.quadrantIndex !== b.quadrantIndex) return a.quadrantIndex - b.quadrantIndex;
-      if (a.ringIndex !== b.ringIndex) return a.ringIndex - b.ringIndex;
-      return 0;
-    });
+    // Order by Quadrant only, preserving exact CSV order within each quadrant (matching techradar.kloia.com numbering)
+    parsed.sort((a, b) => a.quadrantIndex - b.quadrantIndex);
 
     parsed.forEach((blip, i) => {
       blip.id = i + 1;
