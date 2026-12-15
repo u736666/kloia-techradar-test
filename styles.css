@@ -629,13 +629,13 @@ h1, h2, h3, h4 {
   cursor: pointer;
   font-family: var(--font-body);
   font-size: 16px;
-  color: var(--text-primary);
+  color: #000000;
 }
 
 .accordion-item__num {
   font-size: 14px;
   font-weight: 500;
-  color: var(--text-muted);
+  color: #475569;
   min-width: 24px;
   font-variant-numeric: tabular-nums;
 }
@@ -643,7 +643,7 @@ h1, h2, h3, h4 {
 .accordion-item__name {
   flex: 1;
   font-weight: 500;
-  color: var(--text-primary);
+  color: #000000;
 }
 
 .accordion-item.is-open .accordion-item__name {
@@ -667,7 +667,7 @@ h1, h2, h3, h4 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  color: #000000;
   font-size: 20px;
   line-height: 1;
   font-weight: 300;
@@ -680,7 +680,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.65;
-  color: var(--text-secondary);
+  color: #000000;
 }
 
 .accordion-item.is-open .accordion-item__body {
