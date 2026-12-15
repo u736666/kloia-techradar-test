@@ -58,12 +58,12 @@ h1, h2, h3, h4 {
 }
 
 /* =========================================================
-   Framer-Style Dark Animated Gradient Hero + Subtle Noise
+   Framer-Style Dark Animated Gradient Hero + Rich Film Noise
    ========================================================= */
 .hero {
   position: relative;
   overflow: hidden;
-  background: #0e0f12;
+  background: #06080f;
   color: #ffffff;
   padding: 36px 24px 112px;
   min-height: 410px;
@@ -74,7 +74,7 @@ h1, h2, h3, h4 {
   inset: -25%;
   pointer-events: none;
   overflow: hidden;
-  filter: blur(70px) brightness(1);
+  filter: blur(75px) brightness(0.95);
 }
 
 .hero__noise {
@@ -82,10 +82,10 @@ h1, h2, h3, h4 {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.14;
+  opacity: 0.28;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
 }
 
 .hero__scrim {
@@ -94,9 +94,9 @@ h1, h2, h3, h4 {
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(14, 15, 18, 0.52) 0%,
-    rgba(14, 15, 18, 0.28) 55%,
-    rgba(14, 15, 18, 0.12) 100%
+    rgba(6, 8, 15, 0.58) 0%,
+    rgba(6, 8, 15, 0.34) 55%,
+    rgba(6, 8, 15, 0.16) 100%
   );
   z-index: 1;
 }
@@ -106,8 +106,8 @@ h1, h2, h3, h4 {
   top: 50%;
   left: 50%;
   border-radius: 50%;
-  mix-blend-mode: overlay;
-  opacity: 0.92;
+  mix-blend-mode: screen;
+  opacity: 0.55;
   will-change: transform;
 }
 
@@ -115,64 +115,64 @@ h1, h2, h3, h4 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #ffe44d 0%, #ffe44d 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-1 20s ease-in-out infinite;
+  background: radial-gradient(circle, #0661d0 0%, #053e8a 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-1 32s ease-in-out infinite;
 }
 
 .hero__blob--2 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #ffd23f 0%, #ffd23f 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-2 22s ease-in-out infinite;
+  background: radial-gradient(circle, #8a6508 0%, #5c4305 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-2 36s ease-in-out infinite;
 }
 
 .hero__blob--3 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #7b61ff 0%, #7b61ff 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-3 24s ease-in-out infinite;
+  background: radial-gradient(circle, #3b1d8e 0%, #241059 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-3 38s ease-in-out infinite;
 }
 
 .hero__blob--4 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #8e54e9 0%, #8e54e9 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-4 21s ease-in-out infinite;
+  background: radial-gradient(circle, #042751 0%, #021833 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-4 34s ease-in-out infinite;
 }
 
 .hero__blob--5 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #61e6ff 0%, #61e6ff 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-5 23s ease-in-out infinite;
+  background: radial-gradient(circle, #0c6b7e 0%, #074350 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-5 37s ease-in-out infinite;
 }
 
 .hero__blob--6 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #2ee6a6 0%, #2ee6a6 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-6 19s ease-in-out infinite;
+  background: radial-gradient(circle, #1a3b7a 0%, #0f244d 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-6 31s ease-in-out infinite;
 }
 
 .hero__blob--7 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #b7f8db 0%, #b7f8db 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-7 25s ease-in-out infinite;
+  background: radial-gradient(circle, #2a1863 0%, #170d38 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-7 40s ease-in-out infinite;
 }
 
 .hero__blob--8 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #ffb86c 0%, #ffb86c 22%, rgba(0, 0, 0, 0) 50%);
-  animation: framer-orbit-8 21.5s ease-in-out infinite;
+  background: radial-gradient(circle, #755306 0%, #473204 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-8 35s ease-in-out infinite;
 }
 
 @keyframes framer-orbit-1 {
