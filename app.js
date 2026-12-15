@@ -304,7 +304,7 @@
         .attr('flood-opacity', 0.42);
     });
 
-    // Dotted Concentric Rings & Axis Dividers
+    // Dotted Concentric Rings & Axis Dividers (thin, close, perfect round dots)
     const gridGroup = svg.append('g').attr('class', 'radar-grid');
     RING_RATIOS.slice(1).forEach((ratio) => {
       gridGroup
@@ -314,8 +314,9 @@
         .attr('r', ratio * RADAR_RADIUS)
         .attr('fill', 'none')
         .attr('stroke', '#cbd5e1')
-        .attr('stroke-width', 1.25)
-        .attr('stroke-dasharray', '2 5');
+        .attr('stroke-width', 0.9)
+        .attr('stroke-linecap', 'round')
+        .attr('stroke-dasharray', '0.1 3.6');
     });
 
     const maxR = RING_RATIOS[4] * RADAR_RADIUS;
@@ -326,8 +327,9 @@
       .attr('x2', maxR)
       .attr('y2', 0)
       .attr('stroke', '#cbd5e1')
-      .attr('stroke-width', 1.25)
-      .attr('stroke-dasharray', '2 5');
+      .attr('stroke-width', 0.9)
+      .attr('stroke-linecap', 'round')
+      .attr('stroke-dasharray', '0.1 3.6');
 
     gridGroup
       .append('line')
@@ -336,8 +338,9 @@
       .attr('x2', 0)
       .attr('y2', maxR)
       .attr('stroke', '#cbd5e1')
-      .attr('stroke-width', 1.25)
-      .attr('stroke-dasharray', '2 5');
+      .attr('stroke-width', 0.9)
+      .attr('stroke-linecap', 'round')
+      .attr('stroke-dasharray', '0.1 3.6');
 
     // Quadrant Groups
     QUADRANTS.forEach((q) => {
