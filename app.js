@@ -637,8 +637,9 @@
 
     const sheet = document.querySelector('.content-sheet');
     if (sheet) {
-      const targetTop = sheet.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: sheet.offsetTop, behavior: 'smooth' });
+      });
     }
   }
 
