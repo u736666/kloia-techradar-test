@@ -471,6 +471,11 @@
           }
 
           node
+            .append('circle')
+            .attr('class', 'blip-active-ring')
+            .attr('r', 17.5);
+
+          node
             .append('text')
             .attr('class', 'blip-number')
             .style('fill', q.textColor)
@@ -555,6 +560,7 @@
     });
 
     applyViewBox(false);
+    highlightActiveBlip();
   }
 
   function applyViewBox(animate = true) {
@@ -631,10 +637,16 @@
   }
 
   function highlightActiveBlip() {
-    d3.select(svgWrapEl)
+    const svg = d3.select(svgWrapEl).select('svg');
+    svg.classed('has-active-blip', state.activeBlipId !== null);
+    svg
       .selectAll('.blip-node')
       .classed('is-active', function () {
-        return Number(this.getAttribute('data-blip-id')) === state.activeBlipId;
+        const isMatch = Number(this.getAttribute('data-blip-id')) === state.activeBlipId;
+        if (isMatch) {
+          d3.select(this).raise();
+        }
+        return isMatch;
       });
   }
 

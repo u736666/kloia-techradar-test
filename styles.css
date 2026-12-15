@@ -784,12 +784,55 @@ h1, h2, h3, h4 {
 
 .blip-node {
   cursor: pointer;
-  transition: transform 0.15s ease;
+  outline: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
 }
 
-.blip-node:hover .blip-shape,
+.blip-node:focus {
+  outline: none;
+}
+
+.blip-node:hover .blip-shape {
+  transform: scale(1.16);
+}
+
 .blip-node.is-active .blip-shape {
-  transform: scale(1.14);
+  transform: scale(1.26);
+}
+
+.radar-svg.has-active-blip .blip-node:not(.is-active) {
+  opacity: 0.42;
+}
+
+.blip-active-ring {
+  fill: none;
+  stroke: #0f172a;
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.blip-node.is-active .blip-active-ring {
+  opacity: 1;
+  animation: blip-ring-pulse 1.8s ease-out infinite;
+}
+
+@keyframes blip-ring-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.95;
+  }
+  70% {
+    transform: scale(1.32);
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
 }
 
 .blip-shape {
