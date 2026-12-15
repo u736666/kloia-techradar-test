@@ -1,0 +1,806 @@
+(() => {
+  'use strict';
+
+  const REMOTE_CSV_URL = 'https://kloia-techradar.s3.eu-west-1.amazonaws.com/radar.csv';
+  const LOCAL_CSV_URL = 'assets/radar.csv';
+
+  const RINGS = ['Adopt', 'Trial', 'Assess', 'Hold'];
+  const RING_RATIOS = [0, 0.36, 0.67, 0.85, 0.992];
+  const MAX_BLIPS_IN_RINGS = [8, 22, 17, 18];
+  const RADAR_RADIUS = 410;
+
+  const QUADRANTS = [
+    {
+      name: 'Techniques',
+      key: 'techniques',
+      color: '#0661d0',
+      textColor: '#ffffff',
+      startAngle: -Math.PI / 2,
+      endAngle: 0,
+      labelX: -RADAR_RADIUS * 0.92,
+      labelY: -RADAR_RADIUS * 0.96,
+      labelAnchor: 'start',
+      viewBox: [-455, -455, 470, 470],
+    },
+    {
+      name: 'Platforms',
+      key: 'platforms',
+      color: '#1db8d4',
+      textColor: '#ffffff',
+      startAngle: Math.PI,
+      endAngle: (3 * Math.PI) / 2,
+      labelX: -RADAR_RADIUS * 0.92,
+      labelY: RADAR_RADIUS * 0.98,
+      labelAnchor: 'start',
+      viewBox: [-455, -48, 470, 470],
+    },
+    {
+      name: 'Tools',
+      key: 'tools',
+      color: '#042751',
+      textColor: '#ffffff',
+      startAngle: 0,
+      endAngle: Math.PI / 2,
+      labelX: RADAR_RADIUS * 0.92,
+      labelY: -RADAR_RADIUS * 0.96,
+      labelAnchor: 'end',
+      viewBox: [-15, -455, 470, 470],
+    },
+    {
+      name: 'Languages & Frameworks',
+      key: 'languages',
+      color: '#e2bf14',
+      textColor: '#0f172a',
+      startAngle: Math.PI / 2,
+      endAngle: Math.PI,
+      labelX: RADAR_RADIUS * 0.92,
+      labelY: RADAR_RADIUS * 0.98,
+      labelAnchor: 'end',
+      viewBox: [-15, -48, 470, 470],
+    },
+  ];
+
+  const OVERVIEW_VIEWBOX = [-510, -465, 1020, 930];
+
+  const state = {
+    blips: [],
+    selectedQuadrant: 'all',
+    activeBlipId: null,
+  };
+
+  // DOM Elements
+  const statusEl = document.getElementById('radar-status');
+  const workspaceEl = document.getElementById('radar-workspace');
+  const svgWrapEl = document.getElementById('radar-svg-wrap');
+  const accordionTitleEl = document.getElementById('accordion-quadrant-title');
+  const accordionListEl = document.getElementById('accordion-list');
+  const tabsEl = document.getElementById('quadrant-tabs');
+  const mobileSelectEl = document.getElementById('mobile-quadrant-select');
+  const searchInputEl = document.getElementById('radar-search');
+  const searchResultsEl = document.getElementById('search-results');
+  const tooltipEl = document.getElementById('radar-tooltip');
+
+  // Seeded PRNG (mulberry32) for deterministic, non-overlapping blip positions
+  function createRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function normalizeLabel(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\band\b/g, '&')
+      .replace(/\s+/g, ' ');
+  }
+
+  function matchQuadrant(raw) {
+    const norm = normalizeLabel(raw);
+    return QUADRANTS.find((q) => normalizeLabel(q.name) === norm) || null;
+  }
+
+  function matchRing(raw) {
+    const norm = normalizeLabel(raw);
+    const idx = RINGS.findIndex((r) => normalizeLabel(r) === norm);
+    return idx >= 0 ? { name: RINGS[idx], index: idx } : null;
+  }
+
+  function sanitizeHtml(html) {
+    const allowed = new Set(['B', 'I', 'EM', 'STRONG', 'A', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'LI', 'UL', 'BR', 'P', 'U']);
+    const template = document.createElement('template');
+    template.innerHTML = String(html || '');
+
+    const walk = (node) => {
+      const children = Array.from(node.childNodes);
+      for (const child of children) {
+        if (child.nodeType === Node.ELEMENT_NODE) {
+          if (!allowed.has(child.tagName)) {
+            const text = document.createTextNode(child.textContent || '');
+            node.replaceChild(text, child);
+            continue;
+          }
+          // Strip unsafe attributes
+          for (const attr of Array.from(child.attributes)) {
+            if (child.tagName === 'A' && attr.name === 'href') {
+              const href = attr.value.trim();
+              if (!/^https?:\/\//i.test(href) && !href.startsWith('/')) {
+                child.removeAttribute('href');
+              } else {
+                child.setAttribute('target', '_blank');
+                child.setAttribute('rel', 'noopener noreferrer');
+              }
+            } else {
+              child.removeAttribute(attr.name);
+            }
+          }
+          walk(child);
+        }
+      }
+    };
+
+    walk(template.content);
+    return template.innerHTML;
+  }
+
+  async function loadCsvData() {
+    try {
+      return await d3.csv(REMOTE_CSV_URL);
+    } catch {
+      return await d3.csv(LOCAL_CSV_URL);
+    }
+  }
+
+  function processBlips(rows) {
+    const parsed = [];
+    rows.forEach((row) => {
+      const q = matchQuadrant(row.quadrant);
+      const r = matchRing(row.ring);
+      if (!q || !r || !row.name) return;
+
+      const isNew =
+        String(row.isNew || '').trim().toLowerCase() === 'true' ||
+        String(row.status || '').trim().toLowerCase() === 'new';
+
+      parsed.push({
+        name: String(row.name).trim(),
+        quadrant: q.name,
+        quadrantKey: q.key,
+        quadrantIndex: QUADRANTS.indexOf(q),
+        color: q.color,
+        ring: r.name,
+        ringIndex: r.index,
+        isNew,
+        description: sanitizeHtml(row.description || ''),
+        plainDescription: String(row.description || '').replace(/<[^>]+>/g, ' ').toLowerCase(),
+      });
+    });
+
+    // Order deterministically by Quadrant -> Ring (matching Kloia numbering)
+    parsed.sort((a, b) => {
+      if (a.quadrantIndex !== b.quadrantIndex) return a.quadrantIndex - b.quadrantIndex;
+      if (a.ringIndex !== b.ringIndex) return a.ringIndex - b.ringIndex;
+      return 0;
+    });
+
+    parsed.forEach((blip, i) => {
+      blip.id = i + 1;
+    });
+
+    assignCoordinates(parsed);
+    return parsed;
+  }
+
+  function assignCoordinates(blips) {
+    const rng = createRng(20261215);
+
+    QUADRANTS.forEach((q) => {
+      RINGS.forEach((ringName, ringIdx) => {
+        const group = blips.filter((b) => b.quadrant === q.name && b.ring === ringName);
+        if (!group.length) return;
+
+        const rInner = RING_RATIOS[ringIdx] * RADAR_RADIUS + (ringIdx === 0 ? 22 : 18);
+        const rOuter = RING_RATIOS[ringIdx + 1] * RADAR_RADIUS - 18;
+        const anglePad = ringIdx === 0 ? 0.2 : 0.14;
+        const aMin = q.startAngle + anglePad;
+        const aMax = q.endAngle - anglePad;
+        const minDist = 27;
+
+        // Initial seeded placement inside polar sector
+        group.forEach((blip) => {
+          const u = rng();
+          const r = Math.sqrt(u * (rOuter * rOuter - rInner * rInner) + rInner * rInner);
+          const a = aMin + rng() * (aMax - aMin);
+          blip.x = r * Math.sin(a);
+          blip.y = -r * Math.cos(a);
+        });
+
+        // Iterative repulsion pass to guarantee zero overlaps
+        for (let iter = 0; iter < 120; iter++) {
+          let moved = false;
+          for (let i = 0; i < group.length; i++) {
+            for (let j = i + 1; j < group.length; j++) {
+              const b1 = group[i];
+              const b2 = group[j];
+              const dx = b2.x - b1.x;
+              const dy = b2.y - b1.y;
+              const dist = Math.hypot(dx, dy) || 0.01;
+              if (dist < minDist) {
+                const push = (minDist - dist) * 0.55;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                b1.x -= nx * push;
+                b1.y -= ny * push;
+                b2.x += nx * push;
+                b2.y += ny * push;
+                moved = true;
+              }
+            }
+          }
+
+          // Clamp each blip back into its ring & quadrant sector
+          for (const b of group) {
+            let r = Math.hypot(b.x, b.y);
+            let a = Math.atan2(b.x, -b.y);
+            // Normalize angle into [q.startAngle, q.endAngle]
+            if (q.endAngle > Math.PI && a < 0) a += 2 * Math.PI;
+            r = Math.max(rInner, Math.min(rOuter, r));
+            a = Math.max(aMin, Math.min(aMax, a));
+            b.x = r * Math.sin(a);
+            b.y = -r * Math.cos(a);
+          }
+
+          if (!moved) break;
+        }
+      });
+    });
+  }
+
+  function renderRadar() {
+    svgWrapEl.innerHTML = '';
+
+    const svg = d3
+      .select(svgWrapEl)
+      .append('svg')
+      .attr('class', 'radar-svg')
+      .attr('viewBox', OVERVIEW_VIEWBOX.join(' '))
+      .attr('role', 'img')
+      .attr('aria-label', 'Kloia Technology Radar');
+
+    // Definitions: Soft colored drop shadows for number circles
+    const defs = svg.append('defs');
+    QUADRANTS.forEach((q) => {
+      const filter = defs
+        .append('filter')
+        .attr('id', `shadow-${q.key}`)
+        .attr('x', '-40%')
+        .attr('y', '-40%')
+        .attr('width', '180%')
+        .attr('height', '180%');
+
+      filter
+        .append('feDropShadow')
+        .attr('dx', 0)
+        .attr('dy', 4)
+        .attr('stdDeviation', 4.5)
+        .attr('flood-color', q.color)
+        .attr('flood-opacity', 0.42);
+    });
+
+    // Dotted Concentric Rings & Axis Dividers
+    const gridGroup = svg.append('g').attr('class', 'radar-grid');
+    RING_RATIOS.slice(1).forEach((ratio) => {
+      gridGroup
+        .append('circle')
+        .attr('cx', 0)
+        .attr('cy', 0)
+        .attr('r', ratio * RADAR_RADIUS)
+        .attr('fill', 'none')
+        .attr('stroke', '#cbd5e1')
+        .attr('stroke-width', 1.25)
+        .attr('stroke-dasharray', '2 5');
+    });
+
+    const maxR = RING_RATIOS[4] * RADAR_RADIUS;
+    gridGroup
+      .append('line')
+      .attr('x1', -maxR)
+      .attr('y1', 0)
+      .attr('x2', maxR)
+      .attr('y2', 0)
+      .attr('stroke', '#cbd5e1')
+      .attr('stroke-width', 1.25)
+      .attr('stroke-dasharray', '2 5');
+
+    gridGroup
+      .append('line')
+      .attr('x1', 0)
+      .attr('y1', -maxR)
+      .attr('x2', 0)
+      .attr('y2', maxR)
+      .attr('stroke', '#cbd5e1')
+      .attr('stroke-width', 1.25)
+      .attr('stroke-dasharray', '2 5');
+
+    // Quadrant Groups
+    QUADRANTS.forEach((q) => {
+      const isHiddenInZoom = state.selectedQuadrant !== 'all' && state.selectedQuadrant !== q.name;
+      const qGroup = svg
+        .append('g')
+        .attr('class', 'quadrant-group')
+        .attr('data-quadrant', q.name)
+        .style('display', isHiddenInZoom ? 'none' : null);
+
+      // Clickable quadrant wedge underneath numbers & pills (for Overview mode)
+      const gap = 0.05;
+      const hitWedge = d3
+        .arc()
+        .innerRadius(0)
+        .outerRadius(RADAR_RADIUS * 0.992)
+        .startAngle(q.startAngle)
+        .endAngle(q.endAngle);
+
+      qGroup
+        .append('path')
+        .attr('d', hitWedge())
+        .attr('fill', 'transparent')
+        .style('cursor', state.selectedQuadrant === 'all' ? 'pointer' : 'default')
+        .on('click', () => {
+          if (state.selectedQuadrant === 'all') {
+            selectQuadrant(q.name);
+          }
+        });
+
+      // Thick rounded-cap outer arc (no inner colored bar)
+      const arcR = RADAR_RADIUS * 0.992;
+      const a1 = q.startAngle + gap;
+      const a2 = q.endAngle - gap;
+      const x1 = arcR * Math.sin(a1);
+      const y1 = -arcR * Math.cos(a1);
+      const x2 = arcR * Math.sin(a2);
+      const y2 = -arcR * Math.cos(a2);
+
+      qGroup
+        .append('path')
+        .attr('d', `M ${x1} ${y1} A ${arcR} ${arcR} 0 0 1 ${x2} ${y2}`)
+        .attr('fill', 'none')
+        .attr('stroke', q.color)
+        .attr('stroke-width', 5.5)
+        .attr('stroke-linecap', 'round');
+
+      // Quadrant Title Label (Clickable)
+      qGroup
+        .append('text')
+        .attr('class', 'quadrant-title-label')
+        .attr('x', q.labelX)
+        .attr('y', q.labelY)
+        .attr('text-anchor', q.labelAnchor)
+        .attr('fill', q.color)
+        .text(q.name)
+        .on('click', () => selectQuadrant(q.name));
+
+      // Plot blips (with Kloia-style group pills for dense rings in Overview mode)
+      const isZoomedOnThis = state.selectedQuadrant === q.name;
+
+      RINGS.forEach((ringName, ringIdx) => {
+        const ringBlips = state.blips.filter((b) => b.quadrant === q.name && b.ring === ringName);
+        if (!ringBlips.length) return;
+
+        const maxAllowed = isZoomedOnThis ? Infinity : MAX_BLIPS_IN_RINGS[ringIdx];
+        const visibleBlips = ringBlips.slice(0, maxAllowed);
+        const overflowBlips = ringBlips.slice(maxAllowed);
+
+        visibleBlips.forEach((b) => {
+          const node = qGroup
+            .append('g')
+            .attr('class', `blip-node${state.activeBlipId === b.id ? ' is-active' : ''}`)
+            .attr('data-blip-id', b.id)
+            .attr('transform', `translate(${b.x}, ${b.y})`)
+            .attr('tabindex', 0)
+            .attr('role', 'button')
+            .attr('aria-label', `${b.id}. ${b.name} (${b.ring})`)
+            .on('mouseenter', (event) => showTooltip(event, b))
+            .on('mousemove', (event) => moveTooltip(event))
+            .on('mouseleave', hideTooltip)
+            .on('click', () => openBlip(b))
+            .on('keydown', (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openBlip(b);
+              }
+            });
+
+          if (b.isNew) {
+            node
+              .append('circle')
+              .attr('class', 'blip-shape')
+              .attr('r', 12)
+              .attr('fill', b.color)
+              .attr('stroke', '#ffffff')
+              .attr('stroke-width', 2)
+              .attr('filter', `url(#shadow-${q.key})`);
+            node
+              .append('circle')
+              .attr('r', 13)
+              .attr('fill', 'none')
+              .attr('stroke', b.color)
+              .attr('stroke-width', 1.4);
+          } else {
+            node
+              .append('circle')
+              .attr('class', 'blip-shape')
+              .attr('r', 10.5)
+              .attr('fill', b.color)
+              .attr('filter', `url(#shadow-${q.key})`);
+          }
+
+          node
+            .append('text')
+            .attr('class', 'blip-number')
+            .style('fill', q.textColor)
+            .text(b.id);
+        });
+
+        // Overflow Group Pills (like Kloia's site) — placed cleanly with no overlap
+        if (overflowBlips.length > 0) {
+          const newCount = overflowBlips.filter((b) => b.isNew).length;
+          const existingCount = overflowBlips.length - newCount;
+          const pills = [];
+          if (newCount > 0) pills.push({ label: `${newCount} new blip${newCount > 1 ? 's' : ''}`, width: 92 });
+          if (existingCount > 0) pills.push({ label: `${existingCount} existing blip${existingCount > 1 ? 's' : ''}`, width: 124 });
+
+          const rInner = RING_RATIOS[ringIdx] * RADAR_RADIUS + 20;
+          const rOuter = RING_RATIOS[ringIdx + 1] * RADAR_RADIUS - 20;
+          const midR = (rInner + rOuter) / 2;
+          const midAngle = (q.startAngle + q.endAngle) / 2;
+          const baseX = midR * Math.sin(midAngle);
+          const baseY = -midR * Math.cos(midAngle);
+
+          // Nudge any visible blip in this ring away from the pill stack
+          const pillBoxes = pills.map((pill, pIdx) => ({
+            cx: baseX,
+            cy: baseY + (pIdx - (pills.length - 1) / 2) * 30,
+            hw: pill.width / 2 + 16,
+            hh: 14 + 14,
+          }));
+
+          visibleBlips.forEach((b) => {
+            const overlapsPill = pillBoxes.some(
+              (box) => Math.abs(b.x - box.cx) < box.hw && Math.abs(b.y - box.cy) < box.hh
+            );
+            if (overlapsPill) {
+              // Hide underlying circle in Overview mode if it sits under the pill; it still appears in Zoomed view
+              qGroup.select(`.blip-node[data-blip-id="${b.id}"]`).style('display', 'none');
+            }
+          });
+
+          pills.forEach((pill, pIdx) => {
+            const py = baseY + (pIdx - (pills.length - 1) / 2) * 30;
+            const pillG = qGroup
+              .append('g')
+              .attr('class', 'group-pill')
+              .attr('transform', `translate(${baseX}, ${py})`)
+              .on('click', () => selectQuadrant(q.name));
+
+            pillG
+              .append('rect')
+              .attr('x', -pill.width / 2)
+              .attr('y', -12)
+              .attr('width', pill.width)
+              .attr('height', 24)
+              .attr('rx', 12)
+              .attr('fill', q.color)
+              .attr('filter', `url(#shadow-${q.key})`);
+
+            pillG.append('text').style('fill', q.textColor).text(pill.label);
+          });
+        }
+      });
+    });
+
+    // Ring labels rendered on top so they remain legible even in dense rings
+    const ringLabelsGroup = svg.append('g').attr('class', 'radar-ring-labels');
+    RINGS.forEach((ringName, i) => {
+      const midR = ((RING_RATIOS[i] + RING_RATIOS[i + 1]) / 2) * RADAR_RADIUS;
+      ringLabelsGroup
+        .append('text')
+        .attr('class', 'ring-label')
+        .attr('x', midR)
+        .attr('y', -6)
+        .attr('text-anchor', 'middle')
+        .text(ringName);
+      ringLabelsGroup
+        .append('text')
+        .attr('class', 'ring-label')
+        .attr('x', -midR)
+        .attr('y', -6)
+        .attr('text-anchor', 'middle')
+        .text(ringName);
+    });
+
+    applyViewBox(false);
+  }
+
+  function applyViewBox(animate = true) {
+    const svg = d3.select(svgWrapEl).select('svg');
+    if (svg.empty()) return;
+
+    const q = QUADRANTS.find((item) => item.name === state.selectedQuadrant);
+    const target = q ? q.viewBox : OVERVIEW_VIEWBOX;
+
+    if (animate) {
+      svg.transition().duration(420).ease(d3.easeCubicOut).attr('viewBox', target.join(' '));
+    } else {
+      svg.attr('viewBox', target.join(' '));
+    }
+  }
+
+  function renderAccordion() {
+    if (state.selectedQuadrant === 'all') {
+      accordionListEl.innerHTML = '';
+      return;
+    }
+
+    accordionTitleEl.textContent = state.selectedQuadrant;
+    accordionListEl.innerHTML = '';
+
+    RINGS.forEach((ringName) => {
+      const items = state.blips.filter(
+        (b) => b.quadrant === state.selectedQuadrant && b.ring === ringName
+      );
+      if (!items.length) return;
+
+      const groupEl = document.createElement('div');
+      groupEl.className = 'accordion-group';
+
+      const headingEl = document.createElement('h3');
+      headingEl.className = 'accordion-group__heading';
+      headingEl.textContent = ringName;
+      groupEl.appendChild(headingEl);
+
+      items.forEach((blip) => {
+        const isOpen = state.activeBlipId === blip.id;
+        const itemEl = document.createElement('div');
+        itemEl.className = `accordion-item${isOpen ? ' is-open' : ''}`;
+        itemEl.id = `accordion-blip-${blip.id}`;
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'accordion-item__trigger';
+        trigger.setAttribute('aria-expanded', String(isOpen));
+        trigger.innerHTML = `
+          <span class="accordion-item__num">${String(blip.id).padStart(2, '0')}</span>
+          <span class="accordion-item__name">${escapeHtml(blip.name)}</span>
+          ${blip.isNew ? '<span class="accordion-item__badge">New</span>' : ''}
+          <span class="accordion-item__icon" aria-hidden="true">${isOpen ? '×' : '+'}</span>
+        `;
+
+        trigger.addEventListener('click', () => {
+          state.activeBlipId = state.activeBlipId === blip.id ? null : blip.id;
+          renderAccordion();
+          highlightActiveBlip();
+        });
+
+        const body = document.createElement('div');
+        body.className = 'accordion-item__body';
+        body.innerHTML = blip.description || '<p>No description available.</p>';
+
+        itemEl.appendChild(trigger);
+        itemEl.appendChild(body);
+        groupEl.appendChild(itemEl);
+      });
+
+      accordionListEl.appendChild(groupEl);
+    });
+  }
+
+  function highlightActiveBlip() {
+    d3.select(svgWrapEl)
+      .selectAll('.blip-node')
+      .classed('is-active', function () {
+        return Number(this.getAttribute('data-blip-id')) === state.activeBlipId;
+      });
+  }
+
+  function updateWorkspaceClasses(quadrantName) {
+    const isQuadrant = quadrantName !== 'all';
+    const isLeft = quadrantName === 'Techniques' || quadrantName === 'Platforms';
+    workspaceEl.classList.toggle('is-quadrant-view', isQuadrant);
+    workspaceEl.classList.toggle('is-left-quadrant', isLeft);
+  }
+
+  function selectQuadrant(quadrantName) {
+    const prev = state.selectedQuadrant;
+    state.selectedQuadrant = quadrantName;
+    if (prev !== quadrantName) {
+      state.activeBlipId = null;
+    }
+
+    // Update tabs & mobile dropdown
+    tabsEl.querySelectorAll('.quadrant-tab').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.quadrant === quadrantName);
+    });
+    mobileSelectEl.value = quadrantName;
+
+    // Toggle side-by-side layout (left quadrants on left, right quadrants on right)
+    updateWorkspaceClasses(quadrantName);
+
+    // Re-render radar so dense rings expand when zoomed in
+    renderRadar();
+    applyViewBox(true);
+    renderAccordion();
+
+    if (quadrantName !== 'all') {
+      const sheet = document.querySelector('.content-sheet');
+      if (sheet) {
+        requestAnimationFrame(() => {
+          sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    }
+  }
+
+  function openBlip(blip) {
+    state.activeBlipId = blip.id;
+    if (state.selectedQuadrant !== blip.quadrant) {
+      state.selectedQuadrant = blip.quadrant;
+      tabsEl.querySelectorAll('.quadrant-tab').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.quadrant === blip.quadrant);
+      });
+      mobileSelectEl.value = blip.quadrant;
+      updateWorkspaceClasses(blip.quadrant);
+      renderRadar();
+      applyViewBox(true);
+    } else {
+      highlightActiveBlip();
+    }
+
+    renderAccordion();
+    const targetEl = document.getElementById(`accordion-blip-${blip.id}`);
+    if (targetEl) {
+      requestAnimationFrame(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  function showTooltip(event, blip) {
+    tooltipEl.textContent = `${blip.id}. ${blip.name}`;
+    tooltipEl.hidden = false;
+    moveTooltip(event);
+
+    d3.select(svgWrapEl)
+      .selectAll('.quadrant-group')
+      .classed('is-dimmed', function () {
+        return this.getAttribute('data-quadrant') !== blip.quadrant;
+      });
+  }
+
+  function moveTooltip(event) {
+    tooltipEl.style.left = `${event.clientX + 14}px`;
+    tooltipEl.style.top = `${event.clientY - 34}px`;
+  }
+
+  function hideTooltip() {
+    tooltipEl.hidden = true;
+    d3.select(svgWrapEl).selectAll('.quadrant-group').classed('is-dimmed', false);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function setupSearch() {
+    const closeResults = () => {
+      searchResultsEl.hidden = true;
+      searchResultsEl.innerHTML = '';
+    };
+
+    searchInputEl.addEventListener('input', () => {
+      const q = searchInputEl.value.trim().toLowerCase();
+      if (!q) {
+        closeResults();
+        return;
+      }
+
+      const matches = state.blips
+        .filter((b) => b.name.toLowerCase().includes(q) || b.plainDescription.includes(q))
+        .slice(0, 12);
+
+      searchResultsEl.innerHTML = '';
+      if (!matches.length) {
+        const empty = document.createElement('li');
+        empty.className = 'search-results__item';
+        empty.innerHTML = '<span class="search-results__meta">No matching technologies</span>';
+        searchResultsEl.appendChild(empty);
+        searchResultsEl.hidden = false;
+        return;
+      }
+
+      matches.forEach((b) => {
+        const li = document.createElement('li');
+        li.className = 'search-results__item';
+        li.setAttribute('role', 'option');
+        li.innerHTML = `
+          <span class="search-results__name">${b.id}. ${escapeHtml(b.name)}</span>
+          <span class="search-results__meta">${escapeHtml(b.quadrant)} · ${escapeHtml(b.ring)}</span>
+        `;
+        li.addEventListener('click', () => {
+          searchInputEl.value = '';
+          closeResults();
+          openBlip(b);
+        });
+        searchResultsEl.appendChild(li);
+      });
+
+      searchResultsEl.hidden = false;
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#search-box')) closeResults();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInputEl && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+        e.preventDefault();
+        searchInputEl.focus();
+      } else if (e.key === 'Escape') {
+        closeResults();
+        searchInputEl.blur();
+      }
+    });
+  }
+
+  function setupEvents() {
+    tabsEl.querySelectorAll('.quadrant-tab').forEach((btn) => {
+      btn.addEventListener('click', () => selectQuadrant(btn.dataset.quadrant));
+    });
+
+    mobileSelectEl.addEventListener('change', (e) => {
+      selectQuadrant(e.target.value);
+    });
+
+    document.querySelectorAll('.mobile-q-card').forEach((btn) => {
+      btn.addEventListener('click', () => selectQuadrant(btn.dataset.quadrant));
+    });
+
+    document.getElementById('back-to-all').addEventListener('click', () => selectQuadrant('all'));
+    document.getElementById('reset-home-logo').addEventListener('click', (e) => {
+      e.preventDefault();
+      selectQuadrant('all');
+    });
+    document.getElementById('reset-home-title').addEventListener('click', () => selectQuadrant('all'));
+    document.getElementById('footer-home-logo').addEventListener('click', (e) => {
+      e.preventDefault();
+      selectQuadrant('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    setupSearch();
+  }
+
+  async function init() {
+    setupEvents();
+    try {
+      const rows = await loadCsvData();
+      state.blips = processBlips(rows);
+      statusEl.hidden = true;
+      workspaceEl.hidden = false;
+      renderRadar();
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = 'Failed to load radar.csv data.';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
