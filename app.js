@@ -637,9 +637,9 @@
 
     const sheet = document.querySelector('.content-sheet');
     if (sheet) {
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         window.scrollTo({ top: sheet.offsetTop, behavior: 'smooth' });
-      });
+      }, 40);
     }
   }
 
