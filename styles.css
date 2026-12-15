@@ -236,7 +236,6 @@ h1, h2, h3, h4 {
   height: 30px;
   width: auto;
   display: block;
-  filter: brightness(0) invert(1);
 }
 
 .brand-logo--original {
