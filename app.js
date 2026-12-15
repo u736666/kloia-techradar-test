@@ -257,6 +257,22 @@
 
           if (!moved) break;
         }
+
+        // Sort placed coordinates by polar angle so blip numbers flow in reading order (like Kloia)
+        const coords = group.map((b) => ({
+          x: b.x,
+          y: b.y,
+          angle: (() => {
+            let a = Math.atan2(b.x, -b.y);
+            if (q.endAngle > Math.PI && a < 0) a += 2 * Math.PI;
+            return a;
+          })(),
+        }));
+        coords.sort((a, b) => a.angle - b.angle);
+        group.forEach((b, idx) => {
+          b.x = coords[idx].x;
+          b.y = coords[idx].y;
+        });
       });
     });
   }
@@ -409,9 +425,10 @@
         const ringBlips = state.blips.filter((b) => b.quadrant === q.name && b.ring === ringName);
         if (!ringBlips.length) return;
 
-        const maxAllowed = isZoomedOnThis ? Infinity : MAX_BLIPS_IN_RINGS[ringIdx];
-        const visibleBlips = ringBlips.slice(0, maxAllowed);
-        const overflowBlips = ringBlips.slice(maxAllowed);
+        // Match Kloia BYOR: when a ring exceeds maxBlipsInRings in Overview mode, collapse ALL blips in that ring into group pills
+        const isCollapsedToPills = !isZoomedOnThis && ringBlips.length > MAX_BLIPS_IN_RINGS[ringIdx];
+        const visibleBlips = isCollapsedToPills ? [] : ringBlips;
+        const overflowBlips = isCollapsedToPills ? ringBlips : [];
 
         visibleBlips.forEach((b) => {
           const node = qGroup
