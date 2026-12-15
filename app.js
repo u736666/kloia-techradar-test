@@ -32,7 +32,7 @@
       labelX: -RADAR_RADIUS * 0.92,
       labelY: RADAR_RADIUS * 0.98,
       labelAnchor: 'start',
-      viewBox: [-455, -48, 470, 470],
+      viewBox: [-455, -48, 470, 490],
     },
     {
       name: 'Tools',
@@ -56,11 +56,11 @@
       labelX: RADAR_RADIUS * 0.92,
       labelY: RADAR_RADIUS * 0.98,
       labelAnchor: 'end',
-      viewBox: [-15, -48, 470, 470],
+      viewBox: [-15, -48, 470, 490],
     },
   ];
 
-  const OVERVIEW_VIEWBOX = [-510, -465, 1020, 930];
+  const OVERVIEW_VIEWBOX = [-510, -465, 1020, 950];
 
   const state = {
     blips: [],
@@ -383,6 +383,25 @@
         .attr('fill', q.color)
         .text(q.name)
         .on('click', () => selectQuadrant(q.name));
+
+      // Existing / New legend directly under every colored quadrant heading
+      const legendY = q.labelY + 17;
+      const isRight = q.labelAnchor === 'end';
+      const legendG = qGroup.append('g').attr('class', 'svg-quadrant-legend');
+
+      if (!isRight) {
+        // Left-aligned under left quadrant headings
+        legendG.append('circle').attr('cx', q.labelX + 4).attr('cy', legendY - 3).attr('r', 3.5).attr('fill', '#0f172a');
+        legendG.append('text').attr('class', 'svg-legend-text').attr('x', q.labelX + 12).attr('y', legendY).text('Existing');
+        legendG.append('circle').attr('cx', q.labelX + 58).attr('cy', legendY - 3).attr('r', 3.5).attr('fill', '#ffffff').attr('stroke', '#0f172a').attr('stroke-width', 1.4);
+        legendG.append('text').attr('class', 'svg-legend-text').attr('x', q.labelX + 66).attr('y', legendY).text('New');
+      } else {
+        // Right-aligned under right quadrant headings
+        legendG.append('circle').attr('cx', q.labelX - 82).attr('cy', legendY - 3).attr('r', 3.5).attr('fill', '#0f172a');
+        legendG.append('text').attr('class', 'svg-legend-text').attr('x', q.labelX - 74).attr('y', legendY).text('Existing');
+        legendG.append('circle').attr('cx', q.labelX - 28).attr('cy', legendY - 3).attr('r', 3.5).attr('fill', '#ffffff').attr('stroke', '#0f172a').attr('stroke-width', 1.4);
+        legendG.append('text').attr('class', 'svg-legend-text').attr('x', q.labelX - 20).attr('y', legendY).text('New');
+      }
 
       // Plot blips (with Kloia-style group pills for dense rings in Overview mode)
       const isZoomedOnThis = state.selectedQuadrant === q.name;

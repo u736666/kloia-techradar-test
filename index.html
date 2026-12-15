@@ -7,19 +7,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
   <script defer src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
-  <script defer src="app.js?v=6"></script>
+  <script defer src="app.js?v=7"></script>
 </head>
 <body>
-  <!-- Animated Gradient Hero (No Top Header Bar — Logo in Top-Left Corner) -->
+  <!-- Framer-Style Animated Gradient Hero (Yellow instead of Pink) -->
   <section class="hero" aria-label="Kloia Technology Radar">
     <div class="hero__atmosphere" aria-hidden="true">
-      <div class="hero__orb hero__orb--cobalt"></div>
-      <div class="hero__orb hero__orb--violet"></div>
-      <div class="hero__orb hero__orb--coral"></div>
-      <div class="hero__orb hero__orb--cyan"></div>
+      <div class="hero__blob hero__blob--1"></div>
+      <div class="hero__blob hero__blob--2"></div>
+      <div class="hero__blob hero__blob--3"></div>
+      <div class="hero__blob hero__blob--4"></div>
+      <div class="hero__blob hero__blob--5"></div>
+      <div class="hero__blob hero__blob--6"></div>
+      <div class="hero__blob hero__blob--7"></div>
+      <div class="hero__blob hero__blob--8"></div>
     </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
 
     <div class="hero__inner">
       <div class="hero__top">
@@ -98,31 +103,11 @@
             <h2 class="accordion-panel__title" id="accordion-quadrant-title"></h2>
             <button type="button" class="accordion-panel__back" id="back-to-all">All quadrants</button>
           </div>
-          <div class="radar-legends radar-legends--quadrant" aria-label="Radar Legend">
-            <div class="radar-legend-item">
-              <span class="legend-dot legend-dot--existing" aria-hidden="true"></span>
-              <span>Existing</span>
-            </div>
-            <div class="radar-legend-item">
-              <span class="legend-dot legend-dot--new" aria-hidden="true"></span>
-              <span>New</span>
-            </div>
-          </div>
           <div id="accordion-list" class="accordion-list"></div>
         </aside>
 
         <section class="radar-panel" aria-label="Technology Radar Chart">
           <div id="radar-svg-wrap" class="radar-svg-wrap"></div>
-          <div class="radar-legends" aria-label="Radar Legend">
-            <div class="radar-legend-item">
-              <span class="legend-dot legend-dot--existing" aria-hidden="true"></span>
-              <span>Existing</span>
-            </div>
-            <div class="radar-legend-item">
-              <span class="legend-dot legend-dot--new" aria-hidden="true"></span>
-              <span>New</span>
-            </div>
-          </div>
         </section>
       </div>
     </div>
