@@ -63,7 +63,7 @@ h1, h2, h3, h4 {
 .hero {
   position: relative;
   overflow: hidden;
-  background: #06080f;
+  background: #070a14;
   color: #ffffff;
   padding: 36px 24px 112px;
   min-height: 410px;
@@ -74,7 +74,7 @@ h1, h2, h3, h4 {
   inset: -25%;
   pointer-events: none;
   overflow: hidden;
-  filter: blur(75px) brightness(0.95);
+  filter: blur(65px) saturate(1.25);
 }
 
 .hero__noise {
@@ -82,7 +82,7 @@ h1, h2, h3, h4 {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.28;
+  opacity: 0.24;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 140px 140px;
@@ -94,9 +94,9 @@ h1, h2, h3, h4 {
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(6, 8, 15, 0.58) 0%,
-    rgba(6, 8, 15, 0.34) 55%,
-    rgba(6, 8, 15, 0.16) 100%
+    rgba(7, 10, 20, 0.42) 0%,
+    rgba(7, 10, 20, 0.18) 55%,
+    rgba(7, 10, 20, 0.04) 100%
   );
   z-index: 1;
 }
@@ -107,7 +107,7 @@ h1, h2, h3, h4 {
   left: 50%;
   border-radius: 50%;
   mix-blend-mode: screen;
-  opacity: 0.55;
+  opacity: 0.72;
   will-change: transform;
 }
 
@@ -115,64 +115,64 @@ h1, h2, h3, h4 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #0661d0 0%, #053e8a 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-1 19s ease-in-out infinite;
+  background: radial-gradient(circle, #0661d0 0%, #1d4ed8 26%, rgba(0, 0, 0, 0) 56%);
+  animation: framer-orbit-1 8.5s ease-in-out infinite;
 }
 
 .hero__blob--2 {
   width: 95vw;
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
-  background: radial-gradient(circle, #8a6508 0%, #5c4305 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-2 21s ease-in-out infinite;
+  background: radial-gradient(circle, #ca8a04 0%, #92400e 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-2 9.5s ease-in-out infinite;
 }
 
 .hero__blob--3 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #3b1d8e 0%, #241059 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-3 23s ease-in-out infinite;
+  background: radial-gradient(circle, #6d28d9 0%, #4c1d95 26%, rgba(0, 0, 0, 0) 56%);
+  animation: framer-orbit-3 10.5s ease-in-out infinite;
 }
 
 .hero__blob--4 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #042751 0%, #021833 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-4 20s ease-in-out infinite;
+  background: radial-gradient(circle, #0891b2 0%, #0e7490 24%, rgba(0, 0, 0, 0) 55%);
+  animation: framer-orbit-4 9s ease-in-out infinite;
 }
 
 .hero__blob--5 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #0c6b7e 0%, #074350 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-5 22s ease-in-out infinite;
+  background: radial-gradient(circle, #1db8d4 0%, #0284c7 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-5 11s ease-in-out infinite;
 }
 
 .hero__blob--6 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #1a3b7a 0%, #0f244d 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-6 18s ease-in-out infinite;
+  background: radial-gradient(circle, #2563eb 0%, #1e40af 26%, rgba(0, 0, 0, 0) 55%);
+  animation: framer-orbit-6 8s ease-in-out infinite;
 }
 
 .hero__blob--7 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #2a1863 0%, #170d38 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-7 24s ease-in-out infinite;
+  background: radial-gradient(circle, #7c3aed 0%, #3b0764 24%, rgba(0, 0, 0, 0) 54%);
+  animation: framer-orbit-7 12s ease-in-out infinite;
 }
 
 .hero__blob--8 {
   width: 130vw;
   height: 130vw;
   margin: -65vw 0 0 -65vw;
-  background: radial-gradient(circle, #755306 0%, #473204 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-8 20.5s ease-in-out infinite;
+  background: radial-gradient(circle, #d97706 0%, #78350f 22%, rgba(0, 0, 0, 0) 52%);
+  animation: framer-orbit-8 10s ease-in-out infinite;
 }
 
 @keyframes framer-orbit-1 {
