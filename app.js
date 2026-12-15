@@ -313,7 +313,7 @@
         .attr('cy', 0)
         .attr('r', ratio * RADAR_RADIUS)
         .attr('fill', 'none')
-        .attr('stroke', '#cbd5e1')
+        .attr('stroke', '#f3f3f5')
         .attr('stroke-width', 0.9)
         .attr('stroke-linecap', 'round')
         .attr('stroke-dasharray', '0.1 3.6');
@@ -326,7 +326,7 @@
       .attr('y1', 0)
       .attr('x2', maxR)
       .attr('y2', 0)
-      .attr('stroke', '#cbd5e1')
+      .attr('stroke', '#f3f3f5')
       .attr('stroke-width', 0.9)
       .attr('stroke-linecap', 'round')
       .attr('stroke-dasharray', '0.1 3.6');
@@ -337,7 +337,7 @@
       .attr('y1', -maxR)
       .attr('x2', 0)
       .attr('y2', maxR)
-      .attr('stroke', '#cbd5e1')
+      .attr('stroke', '#f3f3f5')
       .attr('stroke-width', 0.9)
       .attr('stroke-linecap', 'round')
       .attr('stroke-dasharray', '0.1 3.6');
