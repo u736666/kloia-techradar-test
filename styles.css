@@ -3,7 +3,7 @@
   --bg-hero-mid: #0b1938;
   --bg-surface: #ffffff;
   --bg-pill: #f3f3f7;
-  --bg-pill-hover: #e9edf3;
+  --bg-pill-hover: #ced6e2;
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #94a3b8;
@@ -614,7 +614,7 @@ h1, h2, h3, h4 {
 
 .accordion-item.is-open,
 .accordion-item.is-open:hover {
-  background-color: #e9edf3;
+  background-color: #ced6e2;
 }
 
 .accordion-item__trigger {
