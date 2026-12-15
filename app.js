@@ -723,6 +723,11 @@
       .classed('is-dimmed', function () {
         return this.getAttribute('data-quadrant') !== blip.quadrant;
       });
+
+    const accEl = document.getElementById(`accordion-blip-${blip.id}`);
+    if (accEl) {
+      accEl.classList.add('is-hovered');
+    }
   }
 
   function moveTooltip(event) {
@@ -733,6 +738,9 @@
   function hideTooltip() {
     tooltipEl.hidden = true;
     d3.select(svgWrapEl).selectAll('.quadrant-group').classed('is-dimmed', false);
+    document.querySelectorAll('.accordion-item.is-hovered').forEach((el) => {
+      el.classList.remove('is-hovered');
+    });
   }
 
   function escapeHtml(str) {
