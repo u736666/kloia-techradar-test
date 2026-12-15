@@ -2,7 +2,7 @@
   --bg-hero-deep: #040814;
   --bg-hero-mid: #0b1938;
   --bg-surface: #ffffff;
-  --bg-pill: #f5f5f7;
+  --bg-pill: #f3f3f7;
   --bg-pill-hover: #eceef2;
   --text-primary: #0f172a;
   --text-secondary: #475569;
@@ -116,7 +116,7 @@ h1, h2, h3, h4 {
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
   background: radial-gradient(circle, #0661d0 0%, #053e8a 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-1 32s ease-in-out infinite;
+  animation: framer-orbit-1 19s ease-in-out infinite;
 }
 
 .hero__blob--2 {
@@ -124,7 +124,7 @@ h1, h2, h3, h4 {
   height: 95vw;
   margin: -47.5vw 0 0 -47.5vw;
   background: radial-gradient(circle, #8a6508 0%, #5c4305 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-2 36s ease-in-out infinite;
+  animation: framer-orbit-2 21s ease-in-out infinite;
 }
 
 .hero__blob--3 {
@@ -132,7 +132,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #3b1d8e 0%, #241059 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-3 38s ease-in-out infinite;
+  animation: framer-orbit-3 23s ease-in-out infinite;
 }
 
 .hero__blob--4 {
@@ -140,7 +140,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #042751 0%, #021833 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-4 34s ease-in-out infinite;
+  animation: framer-orbit-4 20s ease-in-out infinite;
 }
 
 .hero__blob--5 {
@@ -148,7 +148,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #0c6b7e 0%, #074350 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-5 37s ease-in-out infinite;
+  animation: framer-orbit-5 22s ease-in-out infinite;
 }
 
 .hero__blob--6 {
@@ -156,7 +156,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #1a3b7a 0%, #0f244d 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-6 31s ease-in-out infinite;
+  animation: framer-orbit-6 18s ease-in-out infinite;
 }
 
 .hero__blob--7 {
@@ -164,7 +164,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #2a1863 0%, #170d38 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-7 40s ease-in-out infinite;
+  animation: framer-orbit-7 24s ease-in-out infinite;
 }
 
 .hero__blob--8 {
@@ -172,7 +172,7 @@ h1, h2, h3, h4 {
   height: 130vw;
   margin: -65vw 0 0 -65vw;
   background: radial-gradient(circle, #755306 0%, #473204 24%, rgba(0, 0, 0, 0) 54%);
-  animation: framer-orbit-8 35s ease-in-out infinite;
+  animation: framer-orbit-8 20.5s ease-in-out infinite;
 }
 
 @keyframes framer-orbit-1 {
@@ -613,7 +613,7 @@ h1, h2, h3, h4 {
 }
 
 .accordion-item.is-open {
-  background-color: #dcdee2;
+  background-color: #e9edf3;
 }
 
 .accordion-item__trigger {
